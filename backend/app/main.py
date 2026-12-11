@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,6 +22,11 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        if os.environ.get("VERCEL") == "1":
+            if database_engine.dialect.name == "sqlite":
+                raise RuntimeError("Set DATABASE_URL to a persistent PostgreSQL database in Vercel; serverless SQLite is not durable.")
+            if settings.jwt_secret_key == "local-development-only-change-before-deploying" or len(settings.jwt_secret_key) < 32:
+                raise RuntimeError("Set JWT_SECRET_KEY to a private random value of at least 32 characters in Vercel.")
         with database_engine.connect() as connection:
             connection.execute(text("SELECT 1"))
         Base.metadata.create_all(bind=database_engine)

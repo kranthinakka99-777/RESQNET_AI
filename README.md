@@ -18,11 +18,19 @@ npm run dev -- --host 0.0.0.0
 
 The frontend is served at `http://localhost:5174`; `/api` calls are proxied to `http://localhost:8000`. The backend serves the OpenAPI specification at `/docs`, the health checks at `/health` and `/api/health`, and API routes under `/api/v1`.
 
-## Deploying the frontend to Vercel
+## Deploying to Vercel
 
-Vercel serves the Vite frontend; it does not automatically run the `backend/` FastAPI application. Deploy FastAPI separately with a persistent database, then add `VITE_API_BASE_URL` in the Vercel project settings as the backend origin only, such as `https://your-api.example.com` (no trailing slash and no `/api` suffix). Redeploy the frontend after changing this build-time variable. Configure the backend's `CORS_ORIGINS` to include the exact Vercel site origin, for example `https://your-project.vercel.app`.
+The Vercel Python entrypoint serves both FastAPI and the built Vite frontend on one origin, so the browser uses same-origin `/api/...` requests. Vercel runs the build from `pyproject.toml` and reads production Python dependencies from the root `requirements.txt`.
 
-Do not set the production API URL to `localhost`; visitors' browsers would send requests to their own computers. SQLite is suitable for local development; use persistent managed storage for a hosted backend.
+In Vercel project settings, set the **Framework Preset** to **FastAPI** (not Vite), keep the **Root Directory** at the repository root, and let the Python preset use the build script in `pyproject.toml`. The `backend/vercel_app.py` entrypoint mounts the Vite `dist/` output after the build.
+
+Configure these Vercel environment variables before deploying:
+
+- `DATABASE_URL`: a persistent PostgreSQL connection string. Vercel serverless SQLite is rejected because its filesystem is not durable.
+- `JWT_SECRET_KEY`: a private random value of at least 32 characters; never use the local development default.
+- `APP_ENV=production`
+
+No `VITE_API_BASE_URL` is needed for the cohosted deployment. If the API is hosted separately, set it to the API origin only and configure backend CORS for the Vercel site origin. Redeploy after changing environment variables.
 
 ## Setup
 

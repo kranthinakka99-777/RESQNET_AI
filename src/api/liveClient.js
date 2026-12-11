@@ -1,12 +1,6 @@
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 let sessionToken = window.sessionStorage.getItem('resqnetAccessToken');
 
-function ensureProductionApiConfigured() {
-  if (import.meta.env.PROD && !apiBaseUrl) {
-    throw new Error('The production API URL is not configured. Set VITE_API_BASE_URL in Vercel to your deployed FastAPI origin, then redeploy.');
-  }
-}
-
 function saveSessionToken(token) {
   sessionToken = typeof token === 'string' && token ? token : null;
   if (sessionToken) window.sessionStorage.setItem('resqnetAccessToken', sessionToken);
@@ -14,7 +8,6 @@ function saveSessionToken(token) {
 }
 
 async function request(path, options = {}) {
-  ensureProductionApiConfigured();
   const headers = new Headers(options.headers);
   if (sessionToken && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${sessionToken}`);
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
@@ -32,7 +25,7 @@ async function request(path, options = {}) {
       ? payload.error?.message || payload.detail || payload.message
       : null;
     if (response.status === 404 && import.meta.env.PROD && (!message || message === 'Not Found')) {
-      throw new Error(`The production host could not find ${path}. Set VITE_API_BASE_URL in Vercel to the deployed FastAPI origin, not the frontend URL, then redeploy.`);
+      throw new Error(`The deployed app has no API route for ${path}. Redeploy the combined FastAPI/Vite application, or set VITE_API_BASE_URL to a separate FastAPI origin.`);
     }
     throw new Error(message || `Request failed (${response.status} ${response.statusText}).`);
   }

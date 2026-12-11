@@ -1,0 +1,10 @@
+fastapi>=0.167,<1.0
+sqlalchemy>=2.0,<3.0
+psycopg[binary]>=3.2,<4.0
+pydantic-settings>=2.7,<3.0
+python-dotenv>=1.0,<2.0
+PyJWT[crypto]>=2.10,<3.0
+pwdlib[argon2]>=0.2,<1.0
+google-genai>=2.25.0,<3.0
+langgraph>=0.2,<2.0
+email-validator>=2.2,<3.0
