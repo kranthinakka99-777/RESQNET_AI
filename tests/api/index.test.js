@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   window.sessionStorage.clear();
 });
 
@@ -15,6 +16,18 @@ describe('API seam', () => {
 });
 
 describe('live API client', () => {
+  it('explains missing production API configuration instead of calling the Vercel frontend', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    vi.stubEnv('PROD', true);
+    vi.stubEnv('VITE_API_BASE_URL', '');
+    const { liveClient } = await import('../../src/api/liveClient.js');
+
+    await expect(liveClient.createAccount({ name: 'Reporter', email: 'reporter@example.com', password: 'password' }))
+      .rejects.toThrow('Set VITE_API_BASE_URL in Vercel to your deployed FastAPI origin');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('sends incident filters to the approved API route', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], total: 0 }), { status: 200 }));
     vi.stubGlobal('fetch', fetch);

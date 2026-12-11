@@ -18,6 +18,12 @@ npm run dev -- --host 0.0.0.0
 
 The frontend is served at `http://localhost:5174`; `/api` calls are proxied to `http://localhost:8000`. The backend serves the OpenAPI specification at `/docs`, the health checks at `/health` and `/api/health`, and API routes under `/api/v1`.
 
+## Deploying the frontend to Vercel
+
+Vercel serves the Vite frontend; it does not automatically run the `backend/` FastAPI application. Deploy FastAPI separately with a persistent database, then add `VITE_API_BASE_URL` in the Vercel project settings as the backend origin only, such as `https://your-api.example.com` (no trailing slash and no `/api` suffix). Redeploy the frontend after changing this build-time variable. Configure the backend's `CORS_ORIGINS` to include the exact Vercel site origin, for example `https://your-project.vercel.app`.
+
+Do not set the production API URL to `localhost`; visitors' browsers would send requests to their own computers. SQLite is suitable for local development; use persistent managed storage for a hosted backend.
+
 ## Setup
 
 ```powershell

@@ -18,6 +18,7 @@ backend/uploads/
 __pycache__/
 *.py[cod]
 .vscode/
+.vercel/
 .github/
 Thumbs.db
 .DS_Store
