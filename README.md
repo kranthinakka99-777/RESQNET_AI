@@ -22,7 +22,7 @@ The frontend is served at `http://localhost:5174`; `/api` calls are proxied to `
 
 The Vercel Python entrypoint serves both FastAPI and the built Vite frontend on one origin, so the browser uses same-origin `/api/...` requests. Vercel runs the build from `pyproject.toml` and reads production Python dependencies from the root `requirements.txt`.
 
-In Vercel project settings, set the **Framework Preset** to **FastAPI** (not Vite), keep the **Root Directory** at the repository root, and let the Python preset use the build script in `pyproject.toml`. The `backend/vercel_app.py` entrypoint mounts the Vite `dist/` output after the build.
+`vercel.json` explicitly selects Vercel's **FastAPI** framework preset (overriding the Vite auto-detection). Keep the Vercel **Root Directory** at the repository root and let the Python preset use the build script in `pyproject.toml`. The `backend/vercel_app.py` entrypoint mounts the Vite `dist/` output after the build.
 
 Configure these Vercel environment variables before deploying:
 
